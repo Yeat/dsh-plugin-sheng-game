@@ -1,0 +1,57 @@
+{
+  "name": "dsh-plugin-sheng-game",
+  "version": "0.2.0-beta.2",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yeat/dsh-plugin-sheng-game.git"
+  },
+  "homepage": "https://github.com/Yeat/dsh-plugin-sheng-game#readme",
+  "bugs": {
+    "url": "https://github.com/Yeat/dsh-plugin-sheng-game/issues"
+  },
+  "description": "SHENG Game · 小笙 — Windows 本机免费游戏助手控制入口 / Local game companion controls for DeepSeek Harness Web",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24",
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
+  },
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "sheng-game",
+    "game-companion",
+    "voice"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "platforms": [
+        "win32"
+      ]
+    }
+  },
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.mjs",
+    "local.mjs",
+    "installer.json",
+    "cordis.patch.yml",
+    "locale/zh.json",
+    "locale/en.json",
+    "README.md",
+    "LICENSE"
+  ]
+}
