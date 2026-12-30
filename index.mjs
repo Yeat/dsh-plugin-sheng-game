@@ -6,7 +6,7 @@ export const inject=['commands','webServer']
 const actions=['help','install','start','status','settings','privacy','restart','stop','license','update','uninstall']
 const help=[
   'SHENG Game · 小笙  |  Windows x64 · 本机 Web',
-  '/game install  核验安装器并打开本机确认窗口，不会静默安装',
+  '/game install  从官方站分片下载、核验并打开本机确认窗口；不静默安装。安装器尚无 Windows 发布者签名',
   '/game status  查看本机 Core 状态',
   '/game start  启动桌面助手；沿用已授权的收音和看图偏好',
   '/game privacy  了解隐私授权与托盘撤回方式',
@@ -16,7 +16,7 @@ const help=[
   '/game license  查看免费授权信息',
   '/game update  了解如何单独更新 Core',
   '/game uninstall  打开管理器，由你确认卸载 Core；插件需在插件页单独移除',
-  '首次安装请使用已锁定摘要的发行插件。插件本身不录音、不截屏。使用 Core 后，转写、对话和授权的窗口画面可能交给模型，消耗你的账号额度。'
+  '插件本身不录音、不截屏。小笙声音为 AI 合成，仅供本机使用。使用 Core 后，转写、对话和授权的窗口画面可能交给模型，消耗你的账号额度。'
 ].join('\n')
 
 function localOnly(server){

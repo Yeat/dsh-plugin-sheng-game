@@ -2,7 +2,8 @@
 import {createHash} from 'node:crypto'
 import {execFile,spawn} from 'node:child_process'
 import {createReadStream,createWriteStream} from 'node:fs'
-import {lstat,mkdir,mkdtemp,readFile,rmdir,unlink} from 'node:fs/promises'
+import {lstat,mkdir,mkdtemp,open,readFile,rmdir,unlink} from 'node:fs/promises'
+import {setTimeout as sleep} from 'node:timers/promises'
 import {join,win32} from 'node:path'
 import {pipeline} from 'node:stream/promises'
 import {Transform} from 'node:stream'
@@ -58,8 +59,84 @@ export function installerURL(config){
   // Compare before URL parsing so default ports, dot segments, encoded
   // characters, credentials, query strings and fragments are not normalized.
   const pinned='https://sheng-game-community.448141366.workers.dev/community/'+config.sha256+'.exe'
-  requireSafe(config.url===pinned,unpinned)
+  requireSafe(config.url===pinned&&Number.isSafeInteger(config.size)&&config.size>0&&config.size<=maxBytes,unpinned)
   return new URL(pinned)
+}
+
+const block=1024*1024
+const failed='下载失败，请确认网络可访问 SHENG 官方下载站并重试。'
+async function part(url,request,start,length,size,signal){
+  const span=start+'-'+(start+length-1)
+  const res=await request(url,{signal,method:'GET',redirect:'error',credentials:'omit',cache:'no-store',
+    headers:{Range:'bytes='+span,'Accept-Encoding':'identity'}})
+  let reader,done=false
+  try{
+    signal.throwIfAborted()
+    requireSafe(!res.redirected&&(!res.url||res.url===url.href),failed)
+    if(res.status>=500||[408,425,429].includes(res.status))throw Error()
+    const h=res.headers
+    requireSafe(res.status===206&&res.body&&h.get('content-range')==='bytes '+span+'/'+size&&
+      (!h.has('content-length')||h.get('content-length')===String(length))&&
+      (!h.has('content-encoding')||h.get('content-encoding')==='identity'),failed)
+    reader=res.body.getReader()
+    const bytes=Buffer.alloc(length)
+    let position=0
+    while(!done){
+      const item=await reader.read()
+      signal.throwIfAborted()
+      if(item.done){done=true;break}
+      requireSafe(item.value instanceof Uint8Array&&position+item.value.length<=length,failed)
+      bytes.set(item.value,position)
+      position+=item.value.length
+    }
+    if(position!==length)throw Error()
+    return bytes
+  }finally{
+    if(!done)(reader??res.body)?.cancel().catch(()=>{})
+  }
+}
+
+async function retry(url,request,start,length,size,signal){
+  for(let attempt=0;attempt<4;attempt++){
+    signal.throwIfAborted()
+    try{
+      return await part(url,request,start,length,size,AbortSignal.any([signal,AbortSignal.timeout(45000)]))
+    }catch(error){
+      signal.throwIfAborted()
+      if(error instanceof UserError||attempt===3)throw new UserError(failed)
+      await sleep(400*2**attempt,undefined,{signal})
+    }
+  }
+}
+
+// No persisted fragments, user-controlled paths or URLs. Blocks have disjoint
+// offsets, and the final file is read back in order for the pinned SHA-256.
+async function download(url,request,file,size,signal){
+  requireSafe(process.env.NODE_TLS_REJECT_UNAUTHORIZED!=='0','请开启 TLS 证书验证后再安装。')
+  const stop=new AbortController()
+  const active=AbortSignal.any([signal,stop.signal])
+  const dest=await open(file,'wx',0o600)
+  let next=0
+  async function worker(){
+    while(next<size){
+      active.throwIfAborted()
+      const start=next
+      next+=block
+      const length=Math.min(size-start,block)
+      const bytes=await retry(url,request,start,length,size,active)
+      for(let offset=0;offset<length;){
+        active.throwIfAborted()
+        const {bytesWritten}=await dest.write(bytes,offset,length-offset,start+offset)
+        requireSafe(bytesWritten>0,'无法写入安装器。')
+        offset+=bytesWritten
+      }
+    }
+  }
+  try{
+    await Promise.all(Array.from({length:Math.min(10,Math.ceil(size/block))},
+      ()=>worker().catch(error=>stop.abort(error))))
+    active.throwIfAborted()
+  }finally{await dest.close()}
 }
 
 // Verify an exclusive copy, not the potentially replaceable Downloads file.
@@ -78,25 +155,25 @@ export async function install(config,downloads,cache,signal,launch=openWindow,re
     await rmdir(dir).catch(()=>{})
   }
   try{
-    let stream
-    if(url){
-      const res=await request(url,{signal,redirect:'error',credentials:'omit',cache:'no-store'})
-      if(res.status!==200||res.redirected||(res.url&&res.url!==url.href)||!res.body||Number(res.headers.get('Content-Length'))>maxBytes){
-        await res.body?.cancel().catch(()=>{})
-        throw new UserError('下载失败，请核对社区发行版本。')
-      }
-      stream=res.body
-    }else stream=createReadStream(join(downloads,fileName))
+    if(url)await download(url,request,file,config.size,signal)
+    else{
+      const limit=new Transform({transform(chunk,encoding,done){
+        copied+=chunk.length
+        if(copied>maxBytes)return done(new UserError('安装器超过大小限制。'))
+        done(null,chunk)
+      }})
+      let copied=0
+      await pipeline(createReadStream(join(downloads,fileName)),limit,createWriteStream(file,{flags:'wx',mode:0o600}),{signal})
+    }
     let size=0
     const hash=createHash('sha256')
-    const verify=new Transform({transform(chunk,encoding,done){
+    for await(const chunk of createReadStream(file,{signal})){
       size+=chunk.length
-      if(size>maxBytes)return done(new UserError('安装器超过大小限制。'))
+      requireSafe(size<=maxBytes,'安装器超过大小限制。')
       hash.update(chunk)
-      done(null,chunk)
-    }})
-    await pipeline(stream,verify,createWriteStream(file,{flags:'wx',mode:0o600}),{signal})
-    requireSafe(size>0&&hash.digest('hex')===config.sha256,'安装器校验失败，未执行。请使用与插件配套的原始安装器。')
+    }
+    requireSafe(size>0&&(config.size===undefined||size===config.size)&&hash.digest('hex')===config.sha256,
+      '安装器校验失败，未执行。请使用与插件配套的原始安装器。')
     signal.throwIfAborted()
     await launch(file,'--community-install',dir,signal,cleanup)
     return '已核验并打开安装器。请在本机确认安装和硬件档位；完成后输入 /game start。'
