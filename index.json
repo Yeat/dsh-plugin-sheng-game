@@ -1,0 +1,84 @@
+{
+  "format": 1,
+  "title": {
+    "zh": "SHENG Game · 小笙（作者维护）",
+    "en": "SHENG Game · Publisher index"
+  },
+  "description": {
+    "zh": "仅含 SHENG Game 的 MIT 控制插件，非 DeepSeek 官方索引。",
+    "en": "Only the MIT SHENG Game controller. Not an official DeepSeek index."
+  },
+  "metadata": {
+    "categories": {
+      "games": {
+        "title": {
+          "zh": "游戏",
+          "en": "Games"
+        }
+      }
+    },
+    "labels": {
+      "voice": {
+        "title": {
+          "zh": "语音",
+          "en": "Voice"
+        }
+      },
+      "windows": {
+        "title": "Windows x64"
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-plugin-sheng-game",
+      "title": {
+        "zh": "SHENG Game · 小笙",
+        "en": "SHENG Game · Xiaosheng"
+      },
+      "description": {
+        "zh": "用 /game 在本机 Harness Web 管理游戏助手。独立闭源 Core 支持语音问答、按授权看画面和复盘；仅供个人非商用。",
+        "en": "Manage a Windows game companion from local Harness Web with /game. Voice, screen advice and reviews require separate proprietary Core, free for personal non-commercial use."
+      },
+      "author": "Yeat",
+      "icon": "sheng.png",
+      "homepage": "https://github.com/Yeat/dsh-plugin-sheng-game#readme",
+      "repository": {
+        "url": "https://github.com/Yeat/dsh-plugin-sheng-game"
+      },
+      "metadata": {
+        "category": "games",
+        "labels": [
+          "voice",
+          "windows"
+        ],
+        "keywords": [
+          "dsh-plugin",
+          "sheng-game",
+          "game-companion",
+          "voice",
+          "DeepSeek Harness",
+          "小笙",
+          "游戏助手",
+          "游戏语音",
+          "复盘",
+          "game assistant"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.2.2-beta.1",
+          "publishTimestamp": 1798639377,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Yeat/dsh-plugin-sheng-game",
+            "commit": "6fa183f3aec9143525aa5a2da51830e49475c3c3"
+          },
+          "engines": {
+            "dsh": ">=0.3.0-rc.4 <0.4.0-0"
+          }
+        }
+      ]
+    }
+  ]
+}
