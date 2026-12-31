@@ -1,23 +1,46 @@
 # SHENG Game · 小笙 | Community Beta 0.2.3
 
-[官方下载 · Windows x64](https://sheng-game-community.448141366.workers.dev/) · [反馈问题](https://github.com/Yeat/dsh-plugin-sheng-game/issues)
+[English](#english) · [Windows x64 桌面端 / Desktop app](https://sheng-game-community.448141366.workers.dev/) · [反馈 / Issues](https://github.com/Yeat/dsh-plugin-sheng-game/issues)
 
-[Yeat/dsh-plugin-sheng-game](https://github.com/Yeat/dsh-plugin-sheng-game) 是适用于本机 DeepSeek Harness Web 的第三方 Windows 控制插件，不是官方产品。插件按 [MIT](LICENSE) 开源；独立的 SHENG Community Core 免费供个人非商业使用，另有许可，不包含在此仓库。游戏理解、聊天和语音在桌面助手中运行。
+**在游戏里直接问小笙：“刚才发生了什么？”** 也可以只开语音聊天，不分享画面。SHENG Game 是第三方游戏助手，不是 DeepSeek 官方产品。
 
-## 安装插件
+这个 [MIT 插件](LICENSE) 让你在本机 DeepSeek Harness Web 中用 `/game` 安装和管理桌面助手。看图、语音和复盘由单独安装的**闭源 Community Core** 提供，限个人非商业免费使用。助手提供建议，不替你操作游戏或跟队友通话。
 
-1. 使用 Windows x64、Node.js 24 和兼容的 Harness Web（已测试 0.3.0-rc.4）。先移除其他占用 `/game` 的插件。仅使用你控制的本机服务，例如 `dsh web --host 127.0.0.1`，不要转发端口或共享会话。
-2. 从本仓库下载并解压插件，在 Web「插件」中添加该目录并保留它。也可在终端使用以下命令（把 `COMMIT_SHA` 换成要安装版本的完整 Git 提交号）。按界面提示重启或刷新。
+| 仅语音 · Voice only | 扫雷建议 · Game advice |
+| :--- | :--- |
+| ![浅色面板：连续聊，不采集游戏画面 / Voice chat in light mode](https://raw.githubusercontent.com/Yeat/dsh-plugin-sheng-game/81d9ae5ca10c673dac8edea49b06780ed6004408/chat-light.png) | ![深色面板：扫雷建议、视觉记忆与引导 / Game advice in dark mode](https://raw.githubusercontent.com/Yeat/dsh-plugin-sheng-game/81d9ae5ca10c673dac8edea49b06780ed6004408/game-dark.png) |
 
-   ```text
-   dsh plugin --profile web add github:Yeat/dsh-plugin-sheng-game#COMMIT_SHA --ignore-scripts
-   ```
+*Core 0.2.2 原生面板离屏演示，扫雷文案为示例，非真实对局答复。Native UI rendered offline with sample text, not a live game response.*
 
-3. 在新对话中输入 **`/game install`**。插件会分片下载并核验安装器，在本机打开确认窗口。安装完成后输入 **`/game start`**。已有兼容 Core 的用户可先用 `/game status` 检查状态。
+## 0.2.3 更新
+
+开启场景记忆，绑定扫雷、2048、中国象棋、星露谷物语或英雄联盟的标准窗口后，试问「这个游戏怎么玩？」或「开局有什么建议？」。匹配成功时显示「本地速答」，这个回答不发图、不调用模型。具体局势仍按授权分析。
+
+改进扫雷安全格定位和小笙长句播报，保留原版音色，不增加后台联网预取。已有 0.2.2 用户可在桌面托盘点「检查更新」，确认升级后保留热键、语速和外观。
+
+## 在 Harness 中找到小笙
+
+需要 Windows x64、Node.js 24 和本机 Harness Web（已测试 0.3.0-rc.4）。只连接你控制的本机服务，如 `dsh web --host 127.0.0.1`。不要共享会话或转发端口。已安装其他占用 `/game` 的插件时，请先解决命令冲突。
+
+**方式一 · 从「发现」添加。** 在「插件 → 实验性插件」启用「自定义插件索引」，进入「发现 → 添加索引源」，粘贴下面的地址。这是作者维护的单插件源，不是系统预置目录。
+
+```text
+https://raw.githubusercontent.com/Yeat/dsh-plugin-sheng-game/community/index.json
+```
+
+搜索 **小笙** 或 **SHENG Game**，核对来源是 `Yeat/dsh-plugin-sheng-game`、版本 `0.2.3-beta.1`，提交号与下方相同，再确认安装。
+
+**方式二 · 直接安装固定版本。** 已有 `dsh` 命令的用户可在终端执行，无需再添加索引。
+
+```text
+dsh plugin --profile web add github:Yeat/dsh-plugin-sheng-game#0027213cb7dcc8c82191864880d14dd669b0c9e5 --ignore-scripts
+```
+
+按提示刷新或重启，在新对话中输入 `/game privacy` 和 `/game status`。尚未安装 Core 时，输入 `/game install` 并在本机确认。完成后用 `/game start` 启动；`/game help` 列出命令。
 
 ## 安装或连接 Core
 
-安装插件本身不会启动 Core、录音或截屏。命令不接受附件、脚本、路径或模型工具调用。旧 0.1.x 客户端不兼容。没有 Core 时，`/game install` 取决于此版本的 `installer.json`：
+安装插件本身不会启动 Core、录音或截屏。命令不接受附件、脚本、路径或模型工具调用。旧 0.1.x 客户端不兼容。当前配套版走在线入口。没有 Core 时，`/game install` 取决于此版本的 `installer.json`：
 
 - **源码占位版**：摘要为空，不下载、不执行。请等待受信任的配套发行版，或先自行安装受信任的 Community Core。请勿自行填入第三方下载链接。
 - **配套离线入口**：已锁定摘要、网址为空时，请把同一版本的 `SHENG Community Setup.exe` 放入 `%USERPROFILE%\Downloads` 后执行命令。
@@ -28,7 +51,7 @@
 ## 隐私与管理
 
 - 小笙的声音由 AI 合成，公开版只提供本机播报，不提供队伍语音代聊。请勿冒充他人。
-- `/game privacy` 查看授权说明；从桌面托盘撤回。授权后，Core 可能持续收音，转写、对话和授权的窗口画面可能交给模型服务并消耗账号额度。请勿采集未获同意的第三方内容。状态回复会保存在 Harness 会话中。
+- `/game privacy` 查看授权说明；从桌面托盘撤回。授权后，Core 可能持续收音，转写、对话和授权的窗口画面（包括闲聊时附带的画面）可能交给模型服务并消耗账号额度。请勿采集未获同意的第三方内容。状态回复会保存在 Harness 会话中。
 - `/game settings` 打开桌面设置；`/game license` 查看授权；`/game update` 查看 Core 独立更新说明，是否可用取决于已安装版本。
 - `/game stop` 和 `/game restart` 会中断共享桌面助手，临时对话可能丢失。`/game uninstall` 仅打开管理器，卸载 Core 仍须本人确认。
 - 禁用或移除插件不会停止或卸载 Core。可在插件页移除插件或执行 `dsh plugin --profile web remove dsh-plugin-sheng-game`。
@@ -39,4 +62,28 @@
 
 ## English
 
-Third-party Windows x64 controller for local DeepSeek Harness Web. Only the plugin is MIT licensed; the separate proprietary Community Core is free for personal non-commercial use. Start with `/game status`. An unpinned source checkout cannot install Core. A paired release can verify a local or fixed-origin installer via `/game install`; confirm locally, then run `/game start`. Review `/game privacy` first. Authorized transcripts and screen content may be sent to your model service and consume quota. Never share your local Web session. Keep personal data, logs, screenshots and credentials out of public issues.
+**Ask “What changed since my last move?” or keep the screen private and just talk.** SHENG Game is an independent Windows game companion for local DeepSeek Harness Web. It is not a DeepSeek product. The [MIT plugin](LICENSE) provides `/game` controls. Voice chat, screen advice and session reviews run through the separately installed, proprietary Community Core. Core is free for personal, non-commercial use only. It does not play the game or speak to teammates for you.
+
+### Community 0.2.3
+
+With scene memory enabled, bind a recognized Minesweeper, 2048, Xiangqi, Stardew Valley or League of Legends window and ask in Chinese about the rules or opening. A local match uses no screenshot upload or model call. Position-specific advice still follows your permissions. This release refines Minesweeper hints and spoken phrasing, keeps the original voice and adds no background web prefetch. Check for updates in the desktop tray to upgrade from 0.2.2.
+
+### Find and install
+
+Use Windows x64, Node.js 24 and a compatible local Harness Web (tested with 0.3.0-rc.4). Bind to loopback (`dsh web --host 127.0.0.1`), keep your session private and resolve any `/game` command conflicts first.
+
+1. In **Plugins → Experimental plugins**, enable **Custom plugin indexes**. Under **Discover → Add index source**, paste the [publisher's single-plugin index](https://raw.githubusercontent.com/Yeat/dsh-plugin-sheng-game/community/index.json). It is not a built-in directory.
+2. Search for **SHENG Game**. Check the repository, version `0.2.3-beta.1` and commit before confirming. Alternatively, skip the index and use the same pinned release from a terminal:
+
+   ```text
+   dsh plugin --profile web add github:Yeat/dsh-plugin-sheng-game#0027213cb7dcc8c82191864880d14dd669b0c9e5 --ignore-scripts
+   ```
+
+3. Reload if prompted. In a new conversation, read `/game privacy` and check `/game status`. If needed, run `/game install` and confirm locally. Then run `/game start`. Older 0.1.x clients are incompatible.
+
+### What leaves your device
+
+- Adding the plugin does not start Core, record audio or capture the screen. After consent, Core may listen continuously. Transcripts, chats and authorized window images, including those accompanying casual questions, may go to your model provider and consume quota. Only share content you have permission to share. Revoke access in the desktop tray. Status messages remain in your Harness conversation.
+- This release checks installer size and SHA-256 against `installer.json` and rejects redirects. The download service may see your IP, request time and filename. **The installer is not Authenticode-signed**; a matching hash does not verify publisher identity. Check the source, terms, hardware requirements and download size before approving. Models and dependencies may need internet access. Do not mirror, redistribute or resell Core.
+- The AI voice plays locally only. Use `/game help` for controls, `/game settings` for preferences and `/game license` for terms. `/game update` covers Core updates. Stopping or restarting affects the shared desktop app and may clear temporary chats. `/game uninstall` opens the manager for confirmation. Removing the plugin alone does not stop or uninstall Core.
+- [Issues](https://github.com/Yeat/dsh-plugin-sheng-game/issues) are public. Include versions, minimal steps and redacted error codes only. Never post credentials, personal paths, recordings, screenshots, conversations, logs or diagnostic archives.
