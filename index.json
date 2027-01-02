@@ -67,6 +67,18 @@
       },
       "versions": [
         {
+          "version": "0.2.4-beta.1",
+          "publishTimestamp": 1798881726,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Yeat/dsh-plugin-sheng-game",
+            "commit": "2dfd280b27b38cd0fda29fe958387c6a55771441"
+          },
+          "engines": {
+            "dsh": ">=0.3.0-rc.4 <0.4.0-0"
+          }
+        },
+        {
           "version": "0.2.3-beta.1",
           "publishTimestamp": 1798713201,
           "source": {
